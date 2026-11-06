@@ -1,0 +1,8 @@
+# vim: set filetype=gitignore:
+
+.DS_Store
+*.sw[ponmlkj]
+*~
+*.pyc
+core
+*.core
