@@ -20,12 +20,14 @@
 
 [advice]
 	detachedHead = false
+	addEmptyPathspec = false
 
 [alias]
 	; +,/^$/-sort
 	amend = commit --amend
 	amendne = commit --amend --no-edit
 	br = branch
+	brnch = branch
 	cache = diff --cached
 	cached = diff --cached
 	cherry-pix = cherry-pick -x
@@ -79,9 +81,9 @@
 
 [color]
 	; +,/^$/-sort
-	branch = true
 	diff = auto
 	grep = true
+	branch = true
 	interactive = true
 	pager = true
 	status = true
@@ -162,13 +164,6 @@
 
 [rerere]
 	enabled = true
-
-[tig]
-	line-graphics = false
-	split-view-height = 80%
-
-[tig "bind"]
-	generic = i view-close
 
 [delta]
 	; +,/^$/-sort
