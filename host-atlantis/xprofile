@@ -49,7 +49,9 @@ case $1 in
         fi
 
         if [[ -x ~/.wallpapers/cycle/next-wallpaper.sh ]]; then
-            ~/.wallpapers/cycle/next-wallpaper.sh &
+            # launch in 'restart' mode to clean up any pixelsort
+            # procs that may be left over from the last X11 session
+            ~/.wallpapers/cycle/next-wallpaper.sh restart &
         fi
 
         # Make Java apps work in DWM
