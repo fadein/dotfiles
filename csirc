@@ -23,18 +23,16 @@
 (import srfi-1)
 (import srfi-13)
 
-; Installing breadline doesn't work out-of-the-box on macOS
-; 0. Install readline with homebrew
+
+; Breadline requires special setup steps on macOS
+; 0. Install readline with Homebrew
 ;    $ brew install readline
-; 1. Export envvars to help chicken-install locate things
-;    $ rlp=/opt/homebrew/Cellar/readline/8.3.3
-;    $ export PKG_CONFIG_PATH=$rlp/lib/pkgconfig
-;    $ export CPPFLAGS=-I$rlp/include
-;    $ export LDFLAGS=-L/$rlp/lib
+; 1. Identify the readline library's prefix with brew(1)
+;    $ rlp=$(brew --prefix readline)
 ; 2. Install breadline with chicken-install
+;    $ CSC_OPTIONS="-I$rlp/include -L$rlp/lib" chicken-install breadline
 (import (prefix breadline "rl-"))
 (import (prefix breadline-scheme-completion "rl-"))
-
 
 ; Set up breadline readline interface
 ;; Copy of the original input port
@@ -52,6 +50,7 @@
 ; Import chicken-doc or explain how to manually set it up
 (let ((docs-url (format "http://call-cc.org/tarballs/chicken-doc/chicken-doc-repo-~a.tgz"
                         (cond-expand (chicken-5 5) (chicken-6 6))))
+      ; TODO: chicken-home was removed in 6.1.0; deprecated ca. 5.4.0
       (sudo-cmd (if (file-writable? (chicken-home)) "" "sudo ")))
 
   (handle-exceptions
