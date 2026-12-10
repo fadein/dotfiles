@@ -1,11 +1,12 @@
 ; Chicken Scheme Interpreter resource file
-; Chicken 5.0.0 +
+; Chicken 5+
 
 (import  ; standard library modules
   (chicken csi)
   (chicken file)
   (chicken format)
   (chicken io)
+  (chicken irregex)
   (chicken memory)
   (chicken platform)
   (chicken process)
@@ -15,8 +16,8 @@
 
 ;; These modules need to be reinstalled with each new CHICKEN version,
 ;; more especially when a new chicken.so lib version is released.
-;; Put this text into a file and run `chicken-install from-list <filename>`
-;;   (apropos) (breadline) (chicken-doc) (expand-full) (fmt) (srfi-1) (srfi-13)
+;; Run this command to install them
+;;   chicken-install apropos breadline chicken-doc expand-full fmt srfi-1 srfi-13 srfi-14
 (import apropos) ; provide ,a csi command - search for identifiers with Regex
 (import expand-full) ; provide the ,x* csi command to fully expand macros
 (import fmt) ; used by % function
@@ -47,18 +48,30 @@
 (current-input-port (rl-make-readline-port))
 
 
-; Import chicken-doc or explain how to manually set it up
+; Define a replacement for chicken-home to simplify delivery of manual
+; instructions for installing the chicken-doc documentation repository.
+(cond-expand
+  ((not (or chicken-4 chicken-5 chicken-6.0))
+   (define (chicken-home #!optional (paths (include-path)))
+     (cond
+       ((null? paths)
+        "")
+       ((irregex-match ".*/share/chicken" (car paths))
+        (car paths))
+       (else
+         (chicken-home (cdr paths))))))
+  (else 'noop))
+
+; Import chicken-doc or explain how to manually install its documentation repository.
 (let ((docs-url (format "http://call-cc.org/tarballs/chicken-doc/chicken-doc-repo-~a.tgz"
                         (cond-expand (chicken-5 5) (chicken-6 6))))
-      ; TODO: chicken-home was removed in 6.1.0; deprecated ca. 5.4.0
       (sudo-cmd (if (file-writable? (chicken-home)) "" "sudo ")))
-
   (handle-exceptions
     _
     (print
       "The 'chicken-doc' egg requires a bit of manual setup\n"
       "Run this command (the parens are for a subshell):\n"
-      (format "( cd `csi -R chicken.platform -p '(chicken-home)'` && curl ~a | ~atar xz )" docs-url sudo-cmd))
+      (format "( cd ~a && curl ~a | ~atar xz )" (chicken-home) docs-url sudo-cmd))
     (import chicken-doc)))
 
 
